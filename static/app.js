@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id);
-const state={room:null,role:null,socket:null,pc:null,channel:null,files:[],incoming:null,busy:false,peerPresent:false,offerStarted:false};
+const state={room:null,role:null,socket:null,pc:null,channel:null,files:[],incoming:null,busy:false,peerPresent:false,offerStarted:false,pendingCandidates:[]};
 const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
 const chunkSize=64*1024;
 function status(message,connected=false){$("status").textContent=message;$("status").classList.toggle("connected",connected)}
@@ -21,9 +21,9 @@ let msg;try{msg=JSON.parse(event.data)}catch{return}
 try{
 if(msg.type==="error"){error(msg.message||"Room unavailable");status("Room unavailable")}
 else if(msg.type==="peer-joined"){state.peerPresent=true;if(state.role==="sender")await makeOffer()}
-else if(msg.type==="offer"){await state.pc.setRemoteDescription(msg.sdp);const answer=await state.pc.createAnswer();await state.pc.setLocalDescription(answer);signal({type:"answer",sdp:state.pc.localDescription})}
-else if(msg.type==="answer"){await state.pc.setRemoteDescription(msg.sdp)}
-else if(msg.type==="candidate"&&msg.candidate){await state.pc.addIceCandidate(msg.candidate)}
+else if(msg.type==="offer"){await state.pc.setRemoteDescription(msg.sdp);await flushCandidates();const answer=await state.pc.createAnswer();await state.pc.setLocalDescription(answer);signal({type:"answer",sdp:state.pc.localDescription})}
+else if(msg.type==="answer"){await state.pc.setRemoteDescription(msg.sdp);await flushCandidates()}
+else if(msg.type==="candidate"&&msg.candidate){if(state.pc.remoteDescription)await state.pc.addIceCandidate(msg.candidate);else state.pendingCandidates.push(msg.candidate)}
 }catch(e){error("Connection negotiation failed: "+e.message)}
 });
 socket.addEventListener("close",()=>{if(!state.channel||state.channel.readyState!=="open")status("Signaling disconnected")});
@@ -37,6 +37,7 @@ if(state.role==="sender"){configureChannel(pc.createDataChannel("deaddrop-files"
 else pc.addEventListener("datachannel",e=>configureChannel(e.channel),{once:true});
 }
 async function makeOffer(){if(state.offerStarted||!state.pc)return;state.offerStarted=true;const offer=await state.pc.createOffer();await state.pc.setLocalDescription(offer);signal({type:"offer",sdp:state.pc.localDescription})}
+async function flushCandidates(){for(const candidate of state.pendingCandidates.splice(0))await state.pc.addIceCandidate(candidate)}
 function configureChannel(channel){
 state.channel=channel;channel.binaryType="arraybuffer";channel.bufferedAmountLowThreshold=1024*1024;
 channel.addEventListener("open",()=>{status("Device connected",true);$("file-input").disabled=false;updateSend()});
