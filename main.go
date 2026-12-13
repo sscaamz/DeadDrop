@@ -42,6 +42,9 @@ func (h *hub) join(p *peer) error {
 	}
 	if len(room) >= 2 { return errors.New("room is full") }
 	for existing := range room {
+		if existing.conn == nil {
+			continue
+		}
 		existing.mu.Lock()
 		_ = existing.conn.SetWriteDeadline(time.Now().Add(writeWait))
 		_ = existing.conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"peer-joined"}`))
