@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10141c">
+<meta name="description" content="Private peer-to-peer file transfers. No cloud storage, no accounts.">
+<title>DeadDrop — Direct file transfer</title><link rel="stylesheet" href="/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body><main class="shell">
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">D</span><span>DeadDrop</span></a><span class="privacy"><span class="dot"></span>Peer-to-peer · Encrypted</span></header>
+<section class="intro"><p class="eyebrow">PRIVATE FILE TRANSFER</p><h1>Send files.<br><span>Not your data to a cloud.</span></h1><p class="subheading">Connect two devices and transfer files directly. Your files stay between your devices.</p></section>
+<section class="panel"><div class="panel-heading"><div><p class="eyebrow">CONNECTION</p><h2>Pair your devices</h2></div><span id="status" class="status" role="status">Not connected</span></div>
+<div class="actions" id="start-actions"><button id="create-room" class="button primary">Create room ↗</button><button id="join-room" class="button secondary" hidden>Join room</button></div>
+<div id="room-area" hidden><div class="room-share"><div class="room-link-wrap"><label for="room-link">Share this private link</label><div class="copy-row"><input id="room-link" readonly><button id="copy-link" class="button small secondary">Copy</button></div></div><div id="qrcode" aria-label="Room QR code"></div></div><p id="room-hint" class="hint">Open this link on your other device. Keep this page open.</p></div>
+<div id="connection-error" class="error" role="alert" hidden></div></section>
+<section class="panel transfer-panel"><div class="panel-heading"><div><p class="eyebrow">TRANSFER</p><h2>Your files, directly</h2></div><span class="file-icon">⇧</span></div>
+<label class="dropzone" id="dropzone" for="file-input"><input id="file-input" type="file" multiple disabled><span class="upload-icon">↑</span><strong>Choose files to send</strong><span class="hint">or drag and drop them here</span></label>
+<div id="selected-files" class="selected-files" hidden></div><button id="send-files" class="button primary send-button" disabled>Send files</button>
+<div id="progress-area" class="progress-area" hidden><div class="progress-label"><span id="progress-name">Transferring…</span><span id="progress-value">0%</span></div><div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div></div>
+<div id="received-area" class="received-area" hidden></div><p class="fine-print">WebRTC encrypts the connection between devices. The signaling server coordinates the connection but does not receive file contents.</p></section>
+<footer><span>Open source · Self-hosted · No account required</span><a href="https://github.com/sscaamz/DeadDrop" target="_blank" rel="noreferrer">View source ↗</a></footer>
+</main></body></html>
