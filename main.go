@@ -115,6 +115,27 @@ func (h *hub) signal(w http.ResponseWriter, r *http.Request) {
 	conn.SetReadLimit(maxSignalBytes)
 	_ = conn.SetReadDeadline(time.Now().Add(pongWait))
 	conn.SetPongHandler(func(string) error { return conn.SetReadDeadline(time.Now().Add(pongWait)) })
+	done := make(chan struct{})
+	ticker := time.NewTicker(25 * time.Second)
+	defer ticker.Stop()
+	defer close(done)
+	go func() {
+		for {
+			select {
+			case <-ticker.C:
+				p.mu.Lock()
+				_ = p.conn.SetWriteDeadline(time.Now().Add(writeWait))
+				err := p.conn.WriteMessage(websocket.PingMessage, nil)
+				p.mu.Unlock()
+				if err != nil {
+					_ = p.conn.Close()
+					return
+				}
+			case <-done:
+				return
+			}
+		}
+	}()
 	for {
 		kind, payload, err := conn.ReadMessage()
 		if err != nil { break }
