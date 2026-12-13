@@ -41,7 +41,12 @@ func (h *hub) join(p *peer) error {
 		h.rooms[p.room] = room
 	}
 	if len(room) >= 2 { return errors.New("room is full") }
+	existingPeers := make([]*peer, 0, len(room))
 	for existing := range room {
+		existingPeers = append(existingPeers, existing)
+	}
+	room[p] = struct{}{}
+	for _, existing := range existingPeers {
 		if existing.conn == nil {
 			continue
 		}
@@ -50,7 +55,6 @@ func (h *hub) join(p *peer) error {
 		_ = existing.conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"peer-joined"}`))
 		existing.mu.Unlock()
 	}
-	room[p] = struct{}{}
 	return nil
 }
 
